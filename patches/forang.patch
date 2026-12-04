@@ -20830,8 +20830,42 @@ index 6949a9e..ee16d27 100644
    }
  
 diff --git a/web/src/components/exploration-graph.tsx b/web/src/components/exploration-graph.tsx
-index 443280b..72a2833 100644
-Binary files a/web/src/components/exploration-graph.tsx and b/web/src/components/exploration-graph.tsx differ
+index 443280bededecaf7878010394b7dd93025ef559f..72a28339ebedca852c3935d567133af5d0429234 100644
+GIT binary patch
+delta 1041
+zcmZ8g&u>go6wXLZr`4gQ2BBPo#Ke@e-3TIT+A=gcW`>4@ap%3$nai7dpZo4>JMk+P
+zA_!4uCl(eg#DaJWYc>*zSlVHsiG}~b#(DD$;;zo`^WE=$_rsUi<FB!ogB{1mK#N(h
+z)7fM<V|L_JX0&STVd=ayAPvjaxsXvoQ-EW8l$!F5>zgR(YBdXCu%MNi2`+V<j&&84
+zGR$!A0)Ae4Ygx%~ZCF7GX~>_)#dvSL%ykV6{)|6}Q(wb1h@IFuY8j!VhuOsac(fkh
+zCT@02aLeFS7bZ{ojs(rC!V#v4-@9%ka@4EA^8&9syQI4YVLF_FPkT09gL$z0(2J1H
+zLDj2+<5b-6(w^1AEM|oRHDKg(r`5_lU(aw07?<2>dcym^+wp5cQu8!aOW{1`wjxm(
+z_l>GV!*&>;s!<9Io^WfL+Ypsl!<7&j<#NM}F3{l8#&U93c|yn<XhKJ{=WQZi%m}N6
+zDQa|;HWk7dE-#SHN@PbVTj+LXOlYu-(#=*H-zTU3@VaUF!s_1~r!y=B7ZIMu%l+#U
+zZ7*0{Udv48Wu5e3z-FNyTCd5rY`r9Rddk-pRKn-22>Z%jrh(goN;=JRSN4ZG`uCJt
+z#leH!`<C@Yb~Fix@~I?y`<fNo&G=@bKUgugH`X<3j22bj01h2phcCugc9feg;PvqX
+zog^jWduilHHU!_sZ^se^Efk?_V(;M$K0b6l9xWmFQ+r>TfTnR_Y8`$&*oPbQnbdaC
+zzFYP$_zYez4B);)46~D|Xsc*I@GgHgwyLc%dM#-=zDJS@hK@dq_2rb~aMvS}q_V+d
+z+k+pIui~AfQW;_opOm(ZG@wxh{X0Jg8pt%vQ6vYO%?VRyRLU%0>+rXcOx!y1!Un7q
+zHxrVzcxO6=>@bOcasaQEe<X^0j*W4{iJbMgaN=QaPPu}<aQK{LHq&_V_!@j(9KgHN
+h{nQx`?wx$Jr2m*=Fz-4l`X0=t2~;UZ0{7IJ)GzNtYx@8I
+
+delta 890
+zcmY*XOH5Ny5KR%T6blFn(I8R^E=W)kqLCP4Fd~06s9@B@Lg-VANJ;sKF&O^+@OdpG
+zf$%8>!3rdW^7zPW3vP{J?Gi|O?<+9|-MDb07j7kbS10GpotZN;_HEhbmTcjC@J+I`
+zF1;C7rG|$ol^Ra3ZR9lS$9moKD@qmV;PJ@%F03>4rIxGK)KT6iI<P@xWUXG;$nBH<
+z`BpO2C%g`RAd?gOn$PXV<_XvdF(Lo*s?@edVH12q$B{JRBz6NFIogj1Z;_@%7&!_E
+zo8SAqqi`wIf>>Gj9BM#5u^T&WP$maNJUm&l!B2T7!hPM6XGUlbOASJ_cVe`_nj!%a
+zlfysJ13QY-ku)(GYu_E4#KtaSvp_<4;x)qe``jz6>xzbYotmqwtf;Q2=k}X7%+dyM
+zuR#(WETS@9%{6hARJ)$8Bs~VwGYxIwX}J_i;+lWH3mfMG6VU1F)ihNNjg{u+G5?mB
+z<_OO-Rio7(iX%?!9bh7aMBMu8`C)`Ln%P&SC}|Rg`y=B60YY-*law6E?I5NN+9;c>
+zGAa30&4oH$gT9he*H_d%Q)@NNd!8Q5&-&-x<;_?3_xbN5W79;m2wyTXk0}@qtmtfZ
+z9Adw~S`Y)jGETt8JtWj-C(6RG%SKupnQ2cif~zbRvht#k<Z@$MH+;I0g(UL|X=#NY
+zg{L60C`3rjG0WsW&k*i3(lH*;y1Xcma;p$47@#)(ukR{~gW9|#c#$6)v*$4~pNCHN
+zJSHf~jfao<d58?I><%soih@Tn1-k*s4SuI6G#Aduq65ruhu_>r?~SGsE*CE%>g^pF
+zHNp2g=aPLNX6dnD>ktbeqqDoiJoW-M_0mJfX1m|(1=sB}uvL->+xf9jUX0*(RWxju
+z$_39|`F`1P?C2%~3#8Wxo2APq@#-R;>cz$t)xqixpkOWg8Wc^2+sL4u^i4`jlk9`Q
+I-?zs80agUY8vp<R
+
 diff --git a/web/src/components/finding-retest-dialog.tsx b/web/src/components/finding-retest-dialog.tsx
 index e565a91..4d828fb 100644
 --- a/web/src/components/finding-retest-dialog.tsx

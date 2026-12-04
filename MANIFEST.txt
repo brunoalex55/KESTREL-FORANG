@@ -1,5 +1,5 @@
 KESTREL + FORANG deployment snapshot
-built: 2026-12-04T00:58:28Z
+built: 2026-12-04T01:20:00Z
 host:  Ubuntu 24.04 LTS x86_64
 
 forang upstream : https://github.com/F0ran9/forang.git
@@ -10,21 +10,37 @@ kestrel upstream: https://github.com/blackfoxxx/kestrel.git
 kestrel commit  : 5db847385d05569532ac91d237e6a206f56e9540
 kestrel changes : 5 paths (patch + 1 untracked file)
 
+full source trees (working tree, generated dirs omitted):
+  src/forang-src.tar.gz   sha256 886cdbdfc4d89fe679286106bfd308d4b85378a7ab28ba886d94d5a8d0c508a4
+  src/kestrel-src.tar.gz  sha256 44dc2be4e310e1b7979270b1e3d22b70bcbd6b587a981c7ba33bb1cdd1aa87e2
+
+  omitted: .git/, web/node_modules/, web/.next/, web/out/, web/.turbo/
+  included: server/webui/dist (needed by go:embed), build.sh, db/schema.sql,
+            web sources, skills, screenshots
+
 binary build:
   statically linked, stripped, linux/amd64
   Kestrel web UI embedded (go:embed server/webui/dist)
   Forang web UI shipped separately as a static export (artifacts/forang-web.tar.gz)
 
 patch layout:
-  patches/forang.patch            tracked-file diff vs. upstream commit
-  patches/kestrel.patch           tracked-file diff vs. upstream commit
+  patches/forang.patch            tracked-file diff vs. upstream commit (binary-safe)
+  patches/kestrel.patch           tracked-file diff vs. upstream commit (binary-safe)
   patches/forang-untracked/       files added after the clone
   patches/kestrel-untracked/      files added after the clone
 
 apply (for reference only; the installed binaries already contain these):
   git clone <upstream> && git checkout <commit>
-  git apply patches/<project>.patch
+  git apply --binary patches/<project>.patch
   cp -r patches/<project>-untracked/. .
+
+  NOTE: --binary is required. web/src/components/exploration-graph.tsx
+        contains NUL bytes, so Git records it as a binary file.
+
+verification performed on the source host:
+  fresh clone at the pinned commit + patch + untracked files
+  -> byte-identical to /opt/artex/<project> except generated artefacts
+     (server/webui, web/out, next-env.d.ts, tsconfig.tsbuildinfo, c2 symlink).
 
 note: the deployment does not build from source. The installer uses the
       prebuilt binaries and the static web export above.

@@ -160,9 +160,54 @@ bridge/artex_bridge.py         handoff / mirror daemon
 configs/nginx/artex.conf       reverse proxy + /c2 static
 configs/systemd/*.service      three units
 configs/portal/index.html      landing page with single-password login
+src/forang-src.tar.gz          full Forang source tree (this exact build)
+src/kestrel-src.tar.gz         full Kestrel source tree (this exact build)
 patches/                       changes vs. upstream (see MANIFEST.txt)
 CHECKSUMS.txt                  sha256 of artifacts (verified by install.sh)
 ```
+
+## Source code
+
+The repository ships the **complete source trees** used to build both binaries:
+
+```bash
+tar -xzf src/forang-src.tar.gz     # -> forang/  (Go + next.js + webui dist)
+tar -xzf src/kestrel-src.tar.gz    # -> kestrel/ (Go + next.js + webui dist)
+```
+
+They are working-tree snapshots: `node_modules/`, `.next/`, `web/out/` and
+`.git` are omitted because they are generated. Everything needed for a rebuild
+is present, including `server/webui/dist` (embedded with `go:embed`) and the
+build scripts. `web/src.zh.bak/` (Forang) is the pre-translation copy kept for
+reference.
+
+For provenance, the same delta is also stored as diffs against the upstream
+commits:
+
+```bash
+git clone https://github.com/F0ran9/forang.git && cd forang
+git checkout 10a8269f32b7cb63c40e5e38562057b75643c352
+git apply --binary /path/to/patches/forang.patch
+cp -r /path/to/patches/forang-untracked/. .
+```
+
+Use `git apply --binary`: one file (`web/src/components/exploration-graph.tsx`)
+contains NUL bytes and is treated as binary by Git.
+
+Rebuild on any machine (not on the server):
+
+```bash
+# Forang (Go 1.26+). The snapshot already has server/webui/dist, so Node is
+# only needed when you want to rebuild the frontend as well.
+ARTEX_SKIP_FRONTEND=1 ./build.sh
+
+# Kestrel (Go 1.26+)
+KESTREL_SKIP_FRONTEND=1 ./build.sh
+
+# full rebuild including the frontend (Node 20+): omit SKIP_FRONTEND
+```
+
+`MANIFEST.txt` records the upstream commits and the sha256 of both snapshots.
 
 ## Security notes
 
