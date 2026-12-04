@@ -1,0 +1,15 @@
+[Unit]
+Description=ARTEX bridge (Kestrel footholds -> Forang C2)
+After=network.target postgresql.service kestrel.service forang.service
+Wants=postgresql.service
+
+[Service]
+EnvironmentFile=/opt/artex/config/bridge.env
+Type=simple
+WorkingDirectory=/opt/artex/bridge
+ExecStart=/usr/bin/python3 /opt/artex/bridge/artex_bridge.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

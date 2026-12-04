@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTEX — um acesso, dois motores</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;
+background:radial-gradient(1200px 600px at 20% -10%,#122a3a,transparent),radial-gradient(900px 500px at 110% 110%,#2a1230,transparent),#080b10;color:#e7eef7}
+.wrap{width:min(920px,92vw)}
+h1{font-size:38px;margin:0 0 6px;letter-spacing:-1px}
+p.sub{color:#8ea3b8;margin:0 0 28px}
+.card{background:linear-gradient(160deg,#101722,#0b1017);border:1px solid #1e2a38;border-radius:16px;padding:24px}
+label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:8px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #243244;background:#0b1118;color:#e7eef7;font-size:15px;outline:none}
+input:focus{border-color:#3b82f6}
+button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:12px;font-size:13px;min-height:18px;color:#fca5a5}
+.consent{margin-top:14px;font-size:13px;color:#cbd5e1;line-height:1.5;max-height:180px;overflow:auto;border:1px solid #243244;border-radius:10px;padding:12px;background:#0a0f15}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+a.tile{display:block;padding:22px;border-radius:16px;text-decoration:none;color:inherit;border:1px solid #1e2a38;background:linear-gradient(160deg,#101722,#0b1017);transition:.2s}
+a.tile:hover{transform:translateY(-2px);border-color:#3b82f6}
+.tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#64748b}
+h2{margin:6px 0 8px;font-size:22px}
+.desc{color:#8ea3b8;font-size:13px;line-height:1.5}
+.k{color:#38bdf8}.c{color:#f472b6}
+footer{margin-top:22px;color:#475569;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:#64748b}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>ARTEX</h1>
+<p class="sub">Um ambiente. Dois motores: stealth para obter acesso, C2 para manter.</p>
+
+<div id="login" class="card" hidden>
+  <label for="pw">Senha única</label>
+  <input id="pw" type="password" placeholder="Senha dos dois motores" autocomplete="current-password">
+  <div id="consentBox" hidden>
+    <div class="consent" id="consentText"></div>
+    <label style="margin-top:12px;text-transform:none;letter-spacing:0;color:#cbd5e1">
+      <input id="ack" type="checkbox" style="width:auto;margin-right:8px"> Li e aceito os termos de uso autorizado
+    </label>
+  </div>
+  <button id="go">Entrar</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="tiles" class="grid" hidden>
+  <a class="tile" href="/"><span class="tag">Motor 1</span><h2 class="k">Stealth</h2>
+  <div class="desc">Reconhecimento discreto, validação de credenciais e obtenção de acesso. Cada acesso obtido segue sozinho para o C2.</div></a>
+  <a class="tile" href="/c2/"><span class="tag">Motor 2</span><h2 class="c">C2</h2>
+  <div class="desc">Controle e persistência: webshell, console, arquivos, túneis e pós-exploração. Recebe automaticamente os acessos do stealth.</div></a>
+</div>
+
+<footer><span id="state">—</span><a href="#" id="out" hidden>Sair</a></footer>
+</div>
+<script>
+const K_KEY="kestrel_token", F_KEY="forang_token", MAXAGE=7*24*3600;
+const $=id=>document.getElementById(id);
+function save(k,t){localStorage.setItem(k,t);document.cookie=`${k}=${encodeURIComponent(t)}; path=/; max-age=${MAXAGE}; SameSite=Lax`;}
+function clear(k){localStorage.removeItem(k);document.cookie=`${k}=; path=/; max-age=0`;}
+function logged(){return !!localStorage.getItem(K_KEY)&&!!localStorage.getItem(F_KEY);}
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d};}
+function showLogin(){ $("login").hidden=false; $("tiles").hidden=true; $("out").hidden=true; $("state").textContent="não autenticado"; }
+function showTiles(){ $("login").hidden=true; $("tiles").hidden=false; $("out").hidden=false; $("state").textContent="autenticado nos dois motores"; }
+$("out").onclick=e=>{e.preventDefault();clear(K_KEY);clear(F_KEY);location.reload();};
+$("go").onclick=async()=>{
+  const pw=$("pw").value.trim(); if(!pw){$("msg").textContent="Digite a senha.";return;}
+  $("go").disabled=true; $("msg").textContent="Entrando…";
+  try{
+    const k=await post("/api/auth/login",{username:"KESTREL",password:pw});
+    if(!k.ok){ $("msg").textContent = k.status===401?"Senha incorreta.":"Erro no Kestrel: "+JSON.stringify(k.data); return; }
+    save(K_KEY,k.data.token);
+    const f=await post("/c2/api/auth/login",{username:"FORANG",password:pw});
+    if(f.ok){ save(F_KEY,f.data.token); location.href="/portal/"; return; }
+    if(f.status===403 && (f.data.error||"").includes("consent")){
+      const c=await (await fetch("/c2/api/auth/consent")).json();
+      $("consentText").textContent=c.text||"";
+      $("consentBox").hidden=false;
+      $("msg").textContent="Aceite os termos para ativar o motor C2.";
+      $("go").onclick=async()=>{
+        if(!$("ack").checked){$("msg").textContent="Marque a caixa para continuar.";return;}
+        await post("/c2/api/auth/consent",{acknowledged:true});
+        const r=await post("/c2/api/auth/login",{username:"FORANG",password:pw});
+        if(r.ok){ save(F_KEY,r.data.token); location.href="/portal/"; } else { $("msg").textContent="Falha ao ativar o C2: "+JSON.stringify(r.data); }
+      };
+      return;
+    }
+    $("msg").textContent="Erro no C2: "+(f.data.error||f.status);
+  }catch(e){ $("msg").textContent="Falha de rede: "+e.message; }
+  finally{ $("go").disabled=false; }
+};
+if(logged()){ showTiles(); } else { showLogin(); }
+</script></body></html>

@@ -1,0 +1,37 @@
+KESTREL + FORANG deployment snapshot
+built: 2026-12-04T00:58:28Z
+host:  Ubuntu 24.04 LTS x86_64
+
+forang upstream : https://github.com/F0ran9/forang.git
+forang commit   : 10a8269f32b7cb63c40e5e38562057b75643c352
+forang changes  : 112 paths (patch + 1 untracked file)
+
+kestrel upstream: https://github.com/blackfoxxx/kestrel.git
+kestrel commit  : 5db847385d05569532ac91d237e6a206f56e9540
+kestrel changes : 5 paths (patch + 1 untracked file)
+
+binary build:
+  statically linked, stripped, linux/amd64
+  Kestrel web UI embedded (go:embed server/webui/dist)
+  Forang web UI shipped separately as a static export (artifacts/forang-web.tar.gz)
+
+patch layout:
+  patches/forang.patch            tracked-file diff vs. upstream commit
+  patches/kestrel.patch           tracked-file diff vs. upstream commit
+  patches/forang-untracked/       files added after the clone
+  patches/kestrel-untracked/      files added after the clone
+
+apply (for reference only; the installed binaries already contain these):
+  git clone <upstream> && git checkout <commit>
+  git apply patches/<project>.patch
+  cp -r patches/<project>-untracked/. .
+
+note: the deployment does not build from source. The installer uses the
+      prebuilt binaries and the static web export above.
+
+secrets are NOT part of this snapshot. The installer generates:
+  /opt/artex/config/kestrel.json      (DB password)
+  /opt/artex/config/forang.json       (DB password)
+  /opt/artex/config/bridge.env        (bridge token + DSNs, mode 0600)
+  /opt/artex/bin/jwt.key              (32 bytes, mode 0600)
+  /opt/artex/config/admin-password.txt (first install only, mode 0600)

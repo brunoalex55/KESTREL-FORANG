@@ -1,0 +1,9 @@
+# runtime state / generated secrets
+configs/bridge.env
+admin-password.txt
+*.dump
+*.log
+
+# local packaging leftovers
+kf-payload.tar.gz
+payload.tar.gz

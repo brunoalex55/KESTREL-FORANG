@@ -1,0 +1,121 @@
+diff --git a/web/src/app/(auth)/login/page.tsx b/web/src/app/(auth)/login/page.tsx
+index 72a2764..d0f87fd 100644
+--- a/web/src/app/(auth)/login/page.tsx
++++ b/web/src/app/(auth)/login/page.tsx
+@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
+ import { Label } from "@/components/ui/label";
+ import { api } from "@/lib/api";
+ import { auth } from "@/lib/auth";
++import { syncForangSession } from "@/lib/forang-sso";
+ 
+ export default function LoginPage() {
+   const router = useRouter();
+@@ -70,6 +71,8 @@ export default function LoginPage() {
+     try {
+       const { token } = await api.login("KESTREL", password);
+       auth.setToken(token);
++      // Single sign-on: create the C2 session with the same password.
++      await syncForangSession(password);
+       window.location.replace("/function/tasks");
+     } catch {
+       setError("Incorrect username or password");
+diff --git a/web/src/app/(auth)/setup/page.tsx b/web/src/app/(auth)/setup/page.tsx
+index bba105a..7cd2879 100644
+--- a/web/src/app/(auth)/setup/page.tsx
++++ b/web/src/app/(auth)/setup/page.tsx
+@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
+ import { Label } from "@/components/ui/label";
+ import { api } from "@/lib/api";
+ import { auth } from "@/lib/auth";
++import { syncForangSession } from "@/lib/forang-sso";
+ 
+ export default function SetupPage() {
+   const router = useRouter();
+@@ -50,6 +51,7 @@ export default function SetupPage() {
+     try {
+       const { token } = await api.initPassword(password, setupToken.trim());
+       auth.setToken(token);
++      await syncForangSession(password);
+       router.replace("/function/tasks");
+     } catch (err) {
+       setError(err instanceof Error ? err.message : "Initialization failed");
+diff --git a/web/src/app/(main)/_components/sidebar/nav-main.tsx b/web/src/app/(main)/_components/sidebar/nav-main.tsx
+index a75272a..746e4f7 100644
+--- a/web/src/app/(main)/_components/sidebar/nav-main.tsx
++++ b/web/src/app/(main)/_components/sidebar/nav-main.tsx
+@@ -186,18 +186,36 @@ function InterceptPendingBadge() {
+ }
+ 
+ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
++  const content = (
++    <>
++      <NavLinkIcon item={item} showFallback={showIconFallback} />
++      <span>{item.title}</span>
++    </>
++  );
++
+   return (
+     <SidebarMenuItem>
+       <SidebarMenuButton asChild aria-disabled={item.disabled} tooltip={item.title} isActive={isActive}>
+-        <Link
+-          prefetch={false}
+-          href={item.url}
+-          target={item.newTab ? "_blank" : undefined}
+-          rel={item.newTab ? "noreferrer" : undefined}
+-        >
+-          <NavLinkIcon item={item} showFallback={showIconFallback} />
+-          <span>{item.title}</span>
+-        </Link>
++        {item.external ? (
++          // Cross-app link: a plain anchor avoids Next's basePath prefix
++          // (Forang lives under /c2, Kestrel at /) and forces a full load.
++          <a
++            href={item.url}
++            target={item.newTab ? "_blank" : undefined}
++            rel={item.newTab ? "noreferrer" : undefined}
++          >
++            {content}
++          </a>
++        ) : (
++          <Link
++            prefetch={false}
++            href={item.url}
++            target={item.newTab ? "_blank" : undefined}
++            rel={item.newTab ? "noreferrer" : undefined}
++          >
++            {content}
++          </Link>
++        )}
+       </SidebarMenuButton>
+       {item.id === "approvals" ? <InterceptPendingBadge /> : <NavItemBadge badge={item.badge} />}
+     </SidebarMenuItem>
+diff --git a/web/src/navigation/sidebar/sidebar-items.ts b/web/src/navigation/sidebar/sidebar-items.ts
+index d0b58c2..dbed41f 100644
+--- a/web/src/navigation/sidebar/sidebar-items.ts
++++ b/web/src/navigation/sidebar/sidebar-items.ts
+@@ -36,6 +36,8 @@ export interface NavSubItem {
+   badge?: NavBadge;
+   disabled?: boolean;
+   newTab?: boolean;
++  /** Absolute same-origin link rendered as a plain <a>, bypassing Next basePath. */
++  external?: boolean;
+ }
+ 
+ interface NavItemBase {
+@@ -45,6 +47,8 @@ interface NavItemBase {
+   badge?: NavBadge;
+   disabled?: boolean;
+   newTab?: boolean;
++  /** Absolute same-origin link rendered as a plain <a>, bypassing Next basePath. */
++  external?: boolean;
+ }
+ 
+ export interface NavMainLinkItem extends NavItemBase {
+@@ -80,6 +84,7 @@ export const sidebarItems: NavGroup[] = [
+       { id: "sync", title: "Asset Sync", url: "/function/sync", icon: FolderSync },
+       { id: "intranet", title: "Intranet", url: "/intranet", icon: Radar },
+       { id: "workspace", title: "Workspace", url: "/function/workspace", icon: FolderOpen },
++      { id: "goto-c2", title: "Go to C2", url: "/c2/", icon: Radio, external: true },
+     ],
+   },
+   {

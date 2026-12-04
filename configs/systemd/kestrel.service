@@ -1,0 +1,17 @@
+[Unit]
+Description=Kestrel stealth engine
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/artex/kestrel
+Environment=KESTREL_CONFIG=/opt/artex/config/kestrel.json
+Environment=GOTRACEBACK=all
+ExecStart=/opt/artex/bin/kestrel -addr 127.0.0.1:8787 -data /opt/artex/data/kestrel -proxy 127.0.0.1:8790
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
